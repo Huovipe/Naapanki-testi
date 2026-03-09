@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Kuinka Naapanki olet?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;900&display=swap');
+
+  :root {
+    --blue: #0a1628;
+    --gold: #f5c842;
+    --red: #e83535;
+    --green: #2ecc71;
+    --white: #f9f6ef;
+    --light: #f0eadc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--blue);
+    font-family: 'Nunito', sans-serif;
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(245,200,66,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(232,53,53,0.08) 0%, transparent 60%);
+  }
+
+  #app {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* INTRO */
+  .intro-badge {
+    background: var(--gold);
+    color: var(--blue);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 30px;
+    display: inline-block;
+    margin-bottom: 14px;
+  }
+
+  .intro-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(46px, 12vw, 72px);
+    line-height: 0.95;
+    color: var(--gold);
+    text-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+    margin-bottom: 18px;
+  }
+
+  .intro-sub {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--light);
+    line-height: 1.5;
+    margin-bottom: 32px;
+    background: rgba(255,255,255,0.06);
+    border-left: 4px solid var(--gold);
+    padding: 14px 16px;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .snowflakes {
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 8px;
+    opacity: 0.7;
+  }
+
+  /* BUTTONS */
+  .btn-start {
+    display: block;
+    width: 100%;
+    background: var(--gold);
+    color: var(--blue);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    border: none;
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c49c1e, 0 8px 20px rgba(0,0,0,0.3);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn-start:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #c49c1e, 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  /* QUESTION */
+  .q-progress {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .q-dot {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.4s;
+  }
+  .q-dot.done { background: var(--gold); }
+  .q-dot.current { background: rgba(245,200,66,0.45); }
+
+  .q-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  .q-text {
+    font-size: clamp(16px, 4.5vw, 20px);
+    font-weight: 900;
+    line-height: 1.4;
+    margin-bottom: 24px;
+    color: var(--white);
+  }
+
+  .answers { display: flex; flex-direction: column; gap: 12px; }
+
+  .answer-btn {
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.12);
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(14px, 3.8vw, 16px);
+    font-weight: 700;
+    text-align: left;
+    padding: 16px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .answer-btn:hover:not(:disabled) {
+    background: rgba(245,200,66,0.12);
+    border-color: var(--gold);
+  }
+  .answer-btn:disabled { cursor: default; }
+  .answer-btn.correct {
+    background: rgba(46,204,113,0.2);
+    border-color: var(--green);
+    color: #b6ffd3;
+  }
+  .answer-btn.wrong {
+    background: rgba(232,53,53,0.18);
+    border-color: var(--red);
+    color: #ffc4c4;
+    text-decoration: line-through;
+    text-decoration-color: rgba(232,53,53,0.5);
+  }
+
+  /* FEEDBACK */
+  .feedback-box {
+    display: none;
+    margin-top: 18px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb {
+    background: rgba(46,204,113,0.15);
+    border: 2px solid var(--green);
+    color: #b6ffd3;
+  }
+  .feedback-box.wrong-fb {
+    background: rgba(232,53,53,0.12);
+    border: 2px solid var(--red);
+    color: #ffc4c4;
+  }
+  .feedback-icon { font-size: 24px; margin-bottom: 4px; }
+  .correct-answer-note {
+    margin-top: 8px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 400;
+    font-size: 14px;
+  }
+
+  .btn-next {
+    display: none;
+    width: 100%;
+    margin-top: 16px;
+    background: var(--gold);
+    color: var(--blue);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #c49c1e;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn-next.show { display: block; }
+  .btn-next:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #c49c1e;
+  }
+
+  /* RESULTS */
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 11vw, 64px);
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+  }
+  .result-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 22px;
+  }
+  .result-card {
+    background: rgba(245,200,66,0.08);
+    border: 2px solid rgba(245,200,66,0.3);
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin-bottom: 28px;
+  }
+  .result-emoji { font-size: 48px; margin-bottom: 10px; }
+  .result-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .result-desc {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--light);
+    line-height: 1.5;
+  }
+  .btn-retry {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-retry:hover { background: var(--gold); color: var(--blue); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-badge">🏔️ MUONIO-TESTI 2024</div>
+    <div class="intro-title">Kuinka<br>Naapanki<br>olet?</div>
+    <div class="snowflakes">❄️ ❄️ ❄️</div>
+    <div class="intro-sub">Testaa oletko pesunkestävä muoniolainen vai rehti Antti?</div>
+    <button class="btn-start" onclick="startQuiz()">ALOITA TESTI ▶</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="screen" id="screen-question">
+    <div class="q-progress">
+      <div class="q-dot" id="dot-0"></div>
+      <div class="q-dot" id="dot-1"></div>
+      <div class="q-dot" id="dot-2"></div>
+    </div>
+    <div class="q-number" id="q-number"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="answers" id="q-answers"></div>
+    <div class="feedback-box" id="feedback-box">
+      <div class="feedback-icon" id="feedback-icon"></div>
+      <div id="feedback-text"></div>
+      <div class="correct-answer-note" id="correct-answer-note"></div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">SEURAAVA KYSYMYS →</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="result-title">TULOS</div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-card">
+      <div class="result-emoji" id="result-emoji"></div>
+      <div class="result-label" id="result-label"></div>
+      <div class="result-desc" id="result-desc"></div>
+    </div>
+    <button class="btn-retry" onclick="startQuiz()">🔄 TEE TESTI UUDESTAAN</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Yhtiökumppanisi soittaa ja sanoo, että sinun 47 kertaa lupaama 8.500 euron suoritus ei näy tilillä. Mitä vastaat?",
+    answers: [
+      { text: "Kerrot, että ei ole rahaa", correct: false },
+      { text: "Sanot, että olet maksanut ja ihmettelet, miksi ei näy tilillä", correct: false },
+      { text: "Sanot, että Ilkka on lähtenyt ihan yllättäen syvänmerensukellukselle Inarijärvellä talvella eikä siksi ole vielä siirtänyt rahaa", correct: true }
+    ],
+    correctExplanation: "✓ Oikea muoniolainen käyttää aina luovaa selitystä — mitä mahdottomampi, sen parempi."
+  },
+  {
+    text: "Yhtiökumppanisi laittaa WhatsAppiin, että sinun pitäisi allekirjoittaa sopimuspaperi sähköisesti. Mitä vastaat?",
+    answers: [
+      { text: "Kerrot, että hoidat heti — etkä sitten tee", correct: false },
+      { text: "Kysyt, mikä huijaus tämä on, kun muut ei allekirjoita ensin", correct: false },
+      { text: "Vastaat kännissä: \"mikd vitt minä olj heti aaml kl 10 tai psk ltns\"", correct: true }
+    ],
+    correctExplanation: "✓ Aito Naapanki viestii aina autocorrectin armoilla — ja mieluiten öisin."
+  },
+  {
+    text: "Yhtiökumppanisi soittaa ja sanoo, että on varannut Kolmannen Naisen keikalle 18.000 eurolla. Mitä kommentoit?",
+    answers: [
+      { text: "Sanot, että tunnet tämän Kolmannen Naisen, olet seurustelu sen kanssa Tahkolla 20 vuotta sitten ja voit tingata hinnasta 5.000 euroa — laskutus JN-Groupin kautta", correct: true },
+      { text: "Sanot: \"Oletpa saanut halvalla — minulle ne ei suostu myymään\"", correct: false },
+      { text: "Kerrot, että sulla on parempi bändi, halvempi ja sopii paremmin", correct: false }
+    ],
+    correctExplanation: "✓ Naapanki tuntee aina jonkun, jolla on suhteita — ja laskutus hoituu aina jonkin holding-yhtiön kautta."
+  }
+];
+
+const results = [
+  { emoji: "🎩", label: "Rehti Antti", desc: "Olen Rehti Antti — kaikki luvut, sopimukset ja maksut hoituu ajallaan. Tylsää." },
+  { emoji: "🐟", label: "Semisti Naapanki", desc: "Ostamalla pari osuutta sotkamolaisesta firmasta voit parantaa asemiasi huomattavasti." },
+  { emoji: "🌊", label: "Lähes täydet pisteet!", desc: "Ei täysiä pisteitä, mutta parit rötökset lisää voivat nostaa sinut sfääreihin." },
+  { emoji: "🏔️", label: "Oikea Muoniolainen Kastanjetinsoittaja!", desc: "Olet aito pesunkestävä muoniolainen — onneksi olkoon! Suunta on vain alas. 🎉" }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  currentQ = 0;
+  score = 0;
+  showScreen('screen-question');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  document.getElementById('q-number').textContent = `KYSYMYS ${currentQ + 1} / ${questions.length}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  // Progress dots
+  for (let i = 0; i < 3; i++) {
+    const dot = document.getElementById('dot-' + i);
+    dot.className = 'q-dot';
+    if (i < currentQ) dot.classList.add('done');
+    else if (i === currentQ) dot.classList.add('current');
+  }
+
+  const container = document.getElementById('q-answers');
+  container.innerHTML = '';
+  q.answers.forEach((a, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = a.text;
+    btn.onclick = () => selectAnswer(idx);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  document.getElementById('btn-next').className = 'btn-next';
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const buttons = document.querySelectorAll('.answer-btn');
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (q.answers[i].correct) btn.classList.add('correct');
+  });
+
+  const fb = document.getElementById('feedback-box');
+  const isCorrect = q.answers[idx].correct;
+
+  if (isCorrect) {
+    score++;
+    buttons[idx].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    document.getElementById('feedback-icon').textContent = '✅';
+    document.getElementById('feedback-text').textContent = 'Oikein! Naapanki-pisteet kasvavat.';
+    document.getElementById('correct-answer-note').textContent = q.correctExplanation;
+  } else {
+    buttons[idx].classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    document.getElementById('feedback-icon').textContent = '❌';
+    document.getElementById('feedback-text').textContent = 'Väärin! Liian rehellinen vastaus.';
+    document.getElementById('correct-answer-note').textContent = q.correctExplanation;
+  }
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.className = 'btn-next show';
+  nextBtn.textContent = currentQ < questions.length - 1 ? 'SEURAAVA KYSYMYS →' : 'KATSO TULOS 🏆';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  showScreen('screen-results');
+  document.getElementById('result-score').textContent = `${score} / ${questions.length} oikein`;
+  const r = results[score];
+  document.getElementById('result-emoji').textContent = r.emoji;
+  document.getElementById('result-label').textContent = r.label;
+  document.getElementById('result-desc').textContent = r.desc;
+}
+</script>
+</body>
+</html>
